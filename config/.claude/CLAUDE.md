@@ -133,6 +133,7 @@ settings.json の `permissions.allow` でも一部を allowlist 化している�
 - ファイル検索は `find` を Bash で叩かず **Glob ツール**（`**/pattern` で表現できる範囲なら）
 - 文字列検索は `grep` を Bash で叩かず **Grep ツール**
 - パイプ・リダイレクト（`2>/dev/null`、`|`）を含むコマンドは shell metacharacter 判定で allowlist の prefix マッチ（`find:*` 等）が当たらず確認が走るので、専用ツールで代替できないか先に検討する
+- **コマンドはつながず 1 本ずつ実行する。** `|`・`;`・`&&` で複数コマンドを 1 回の Bash にまとめると、個々は allowlist にあっても確認が走る。単体で許可されているコマンドを別々の Bash 呼び出しに分ける（独立なら同じ応答で並べて投げる）。`cd` で移動せず `git -C <絶対パス>` のように対象を引数で渡す
 - `find` を Bash で叩くのは `-mtime` や複雑な `-not -path` の組み合わせなど、Glob で表現できない条件があるときだけ
 
 ## 作業開始前のブランチ確認

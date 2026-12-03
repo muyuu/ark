@@ -9,6 +9,10 @@ brew "cmake"        # ネイティブビルド (Rust の *-sys クレート等)
 # 通知（Claude Code の Notification hook が使う）
 brew "terminal-notifier"
 
+# ローカル LLM。サーバはログイン時に起動する brew service として常駐させる。
+# 取得するモデルはマシンの性能で変わるので ~/.config/ark/ollama-models に宣言する。
+brew "ollama", restart_service: :changed
+
 # GUI アプリ
 cask "1password"
 cask "albert"

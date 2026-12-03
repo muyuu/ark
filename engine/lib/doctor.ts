@@ -1,4 +1,5 @@
 import type { LinkPlan } from "./dotfiles.ts";
+import { missingModels } from "./ollama.ts";
 import { hasHostBlock } from "./ssh.ts";
 
 /**
@@ -8,7 +9,7 @@ import { hasHostBlock } from "./ssh.ts";
  * 効いていない物**を探す。どちらも直すのは人なので、何をすればよいかまで書く。
  */
 export interface Finding {
-  /** 観点（`dotfiles` / `overlay` / `command` / `ssh` / `package`）。 */
+  /** 観点（`dotfiles` / `overlay` / `command` / `ssh` / `package` / `ollama`）。 */
   area: string;
   /** 問題のある対象。 */
   target: string;
@@ -110,6 +111,16 @@ export function diagnoseKeys(
     }
   }
   return findings;
+}
+
+/** 宣言されているのに取得されていない ollama のモデル。 */
+export function diagnoseModels(declared: string[], installed: string[]): Finding[] {
+  return missingModels(declared, installed).map((name) => ({
+    area: "ollama",
+    target: name,
+    detail: "モデルが取得されていません",
+    hint: "ark install",
+  }));
 }
 
 /**

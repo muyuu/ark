@@ -117,6 +117,17 @@ commands = ["zed", "zeditor"]
 だけを宣言して `install` を書かない（現在このパターンのアプリは無い）。宣言にも engine にも載らない
 アプリは manual-tracked（記録のみ・audit で欠落検知）にする。
 
+### ローカル LLM のモデル
+
+ollama 本体はパッケージとして manifest に置き（macOS は `app/macos/Brewfile`、Windows は
+`app/windows/winget_cli`）、取得するモデルは machine-local の `~/.config/ark/ollama-models` に置く。
+
+- 書式は 1 行 1 モデル、`#` 以降はコメント。タグを省くと `:latest` とみなす。
+- `ark install` はパッケージの後に、宣言のうち未取得のモデルだけを `ollama pull` する。取得済みの
+  モデルは更新しない。サーバに繋がらなければ取得せず report に残す。
+- `ark doctor` は未取得のモデルと、サーバに繋がらないことを挙げる。
+- 宣言ファイルが無いマシンではどちらも何もしない。
+
 ## dotfiles（config/）
 
 `config/` 配下を `$HOME` へ symlink で展開する。対象は 2 種類に分けて扱う。

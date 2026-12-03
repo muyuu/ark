@@ -42,8 +42,32 @@
 | PM に無い野良アプリ                      | `app/<os>/custom.toml`（最小）/ `custom-server.toml` / `custom-dev.toml` / `custom-desktop.toml` |
 | dotfile                                  | `config/` 配下に置く（`.config` / `.claude` / `.zsh.d` は中身が個別にリンクされる）              |
 | 自前コマンド                             | `command/<name>/`（`ark install` がビルドして `~/.local/bin` に置く）                            |
+| ローカル LLM のモデル                    | `~/.config/ark/ollama-models`（machine-local。下記）                                             |
 
 足したら `ark install`（dotfiles なら `ark link-dotfiles`）で反映する。
+
+## ローカル LLM（ollama）
+
+ollama 本体は macOS・native Windows のデスクトップに入る（macOS はログイン時に起動する brew service、
+Windows はアプリ自身が常駐する）。取得するモデルはマシンごとに `~/.config/ark/ollama-models` へ
+1 行 1 モデルで書く。`ark install` が未取得の物を `ollama pull` し、`ark doctor` が欠けを報告する。
+
+```
+# ~/.config/ark/ollama-models
+qwen3:30b-a3b   # 先頭が ask の既定モデルになる
+gemma3:27b
+```
+
+取得済みのモデルは `ark install` では更新しない。新しい版が欲しいときは `ollama pull <model>` を
+手で叩く。宣言から外しても削除はしないので、要らなくなったら `ollama rm <model>` で消す。
+
+zsh では `ask` でローカルのモデルに 1 回だけ投げられる。stdin を渡すと指示の前に入力として付く。
+
+```sh
+ask "この正規表現の意味を説明して: ^\d{4}-\d{2}$"
+git diff --staged | ask "コミットメッセージ案を日本語で"
+ARK_LLM_MODEL=gemma3:27b ask "..."   # モデルを一時的に変える
+```
 
 ## overlay
 

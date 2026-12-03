@@ -6,6 +6,7 @@ import {
   diagnoseCommands,
   diagnoseKeys,
   diagnoseLinks,
+  diagnoseModels,
   diagnoseOverlays,
   diagnosePackages,
   type Finding,
@@ -16,6 +17,7 @@ import { layers, readManifest } from "./lib/layer.ts";
 import { plannedLinks } from "./lib/link.ts";
 import { detectDistro } from "./lib/linux/distro.ts";
 import { mapPackageNames, parsePackageMap, parseSystemPackages } from "./lib/linux/packages.ts";
+import { listInstalledModels, loadDeclaredModels } from "./lib/ollama.ts";
 import { ghqPath, loadOverlays, resolveGhqRoot } from "./lib/overlay.ts";
 import { collectKeyDecls } from "./lib/ssh-decls.ts";
 import { readTextOr } from "./lib/fs.ts";
@@ -85,6 +87,23 @@ async function checkPackages(repoRoot: string, home: string): Promise<Finding[]>
   return diagnosePackages(declared, parseAptPolicy(policy));
 }
 
+/** 宣言された ollama のモデルが取得されているか。宣言が無ければ見ない。 */
+async function checkModels(home: string): Promise<Finding[]> {
+  const declared = await loadDeclaredModels(home);
+  if (declared.length === 0) return [];
+
+  const installed = await listInstalledModels();
+  if (installed === undefined) {
+    return [{
+      area: "ollama",
+      target: "ollama",
+      detail: "サーバに接続できません",
+      hint: "ollama を起動する（未導入なら ark install）",
+    }];
+  }
+  return diagnoseModels(declared, installed);
+}
+
 if (import.meta.main) {
   const repoRoot = join(dirname(fromFileUrl(import.meta.url)), "..");
   const home = Deno.env.get("HOME") ?? Deno.env.get("USERPROFILE");
@@ -115,6 +134,8 @@ if (import.meta.main) {
   findings.push(...diagnoseKeys(keys, existsSync, sshConfig));
 
   findings.push(...await checkPackages(repoRoot, home));
+
+  findings.push(...await checkModels(home));
 
   if (findings.length === 0) {
     log.success("✅ 宣言と実機のズレは見つかりませんでした");

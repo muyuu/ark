@@ -4,6 +4,7 @@ import {
   diagnoseCommands,
   diagnoseKeys,
   diagnoseLinks,
+  diagnoseModels,
   diagnoseOverlays,
   diagnosePackages,
   type Finding,
@@ -114,4 +115,15 @@ Deno.test("formatFindings: 観点ごとにまとめて出す", () => {
     "[overlay]",
     "  work: 取得されていません",
   ]);
+});
+
+Deno.test("diagnoseModels: 宣言されているのに取得されていないモデルを挙げる", () => {
+  const findings = diagnoseModels(["qwen3:14b", "gemma3"], ["gemma3:latest"]);
+
+  assertEquals(findings, [{
+    area: "ollama",
+    target: "qwen3:14b",
+    detail: "モデルが取得されていません",
+    hint: "ark install",
+  }]);
 });

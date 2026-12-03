@@ -15,6 +15,10 @@ x-motemen.ghq
 # リンカに MSVC が要る。VS Build Tools の導入は別途（#39）。
 Rustlang.Rustup
 
+# ローカル LLM。インストーラが user スコープ専用なのでこちらに置く（常駐はアプリ自身が行う）。
+# 取得するモデルはマシンの性能で変わるので ~/.config/ark/ollama-models に宣言する。
+Ollama.Ollama
+
 # Vulkan（GPU を使うネイティブビルドに要る。SDK が要るのはビルドするマシンだけで、
 # 実行側はドライバ同梱の vulkan-1.dll で足りる）
 KhronosGroup.VulkanSDK

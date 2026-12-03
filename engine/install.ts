@@ -8,6 +8,7 @@ import { installLinuxSystem } from "./lib/linux/install.ts";
 import { installWindows } from "./lib/windows/install.ts";
 import { layers } from "./lib/layer.ts";
 import { warnRenamedManifests } from "./lib/legacy-manifest.ts";
+import { installOllamaModels } from "./lib/ollama.ts";
 import { setupZsh } from "./lib/zsh.ts";
 import { log } from "./lib/logger.ts";
 import { report } from "./lib/report.ts";
@@ -20,6 +21,8 @@ import { report } from "./lib/report.ts";
  * サーバ層（`server`）は表示先の無い Linux に、開発層（`dev` / `custom-dev.toml`）はデスクトップと
  * WSL に、デスクトップ層（`desktop` / `flatpak` / `custom-desktop.toml`）はデスクトップにだけ適用する。
  * サーバ層と開発層は排他。
+ *
+ * パッケージの後に、machine-local に宣言された ollama のモデルを取得する。
  *
  * 1 つの導入に失敗しても他は進める。何が入らなかったかは最後にまとめて出す。`--strict` を渡すと
  * 失敗があったときに 0 以外で終了する（オーケストレーションから呼ぶとき用）。
@@ -56,6 +59,8 @@ if (import.meta.main) {
     await buildCommands(repoRoot, home);
     await setupZsh(home);
   }
+
+  await installOllamaModels(home);
 
   report.print();
   if (report.hasFailures && Deno.args.includes("--strict")) Deno.exit(1);

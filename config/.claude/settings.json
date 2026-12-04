@@ -113,11 +113,44 @@
       "Bash(git -C * diff*)",
       "Bash(git -C * show *)",
       "Bash(git -C * branch --show-current)",
+      "Bash(git -C * branch --list*)",
+      "Bash(git -C * branch -a)",
+      "Bash(git -C * branch -r)",
+      "Bash(git -C * branch -v)",
+      "Bash(git -C * branch -vv)",
       "Bash(git -C * rev-parse *)",
+      "Bash(git -C * rev-list *)",
       "Bash(git -C * ls-files*)",
       "Bash(git -C * grep *)",
       "Bash(git -C * blame *)",
-      "Bash(git -C * fetch*)"
+      "Bash(git -C * fetch*)",
+      "Bash(git -C * remote -v)",
+      "Bash(git -C * remote show *)",
+      "Bash(git -C * stash list)",
+      "Bash(git -C * describe *)",
+      "Bash(git -C * merge-base *)",
+      "Bash(git -C * tag --list*)",
+      "Bash(git -C * tag -l*)",
+      "Bash(git -C * worktree list)",
+      "Bash(git -C * switch *)",
+      "Bash(git branch -r)",
+      "Bash(git branch -vv)",
+      "Bash(git branch -av)",
+      "Bash(git branch --contains:*)",
+      "Bash(git branch --merged:*)",
+      "Bash(git branch --no-merged:*)",
+      "Bash(git tag)",
+      "Bash(git tag --list:*)",
+      "Bash(git tag -l:*)",
+      "Bash(git describe:*)",
+      "Bash(git merge-base:*)",
+      "Bash(git shortlog:*)",
+      "Bash(git worktree list)",
+      "Bash(git ls-tree:*)",
+      "Bash(git ls-remote:*)",
+      "Bash(git cat-file:*)",
+      "Bash(git name-rev:*)",
+      "Bash(git cherry:*)"
     ],
     "deny": [
       "Read(//**/.env)",
@@ -147,6 +180,17 @@
     ]
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/bash_shape_guard.py"
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "matcher": "idle_prompt",

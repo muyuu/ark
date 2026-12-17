@@ -14,8 +14,8 @@ ark fmt     # deno fmt
 ark lint    # deno lint
 ```
 
-`command/wt` は `cd command/wt && cargo build --release`（`ark install` でも同じものがビルドされ
-`~/.local/bin/wt` に置かれる）。
+`command/wt` と `command/flow` は、それぞれのディレクトリで `cargo build --release`（`ark install` でも
+同じものがビルドされ `~/.local/bin` に置かれる）。
 
 ## コードの置き場所
 
@@ -32,8 +32,8 @@ engine の関数は「文字列を解釈する純関数」と「副作用を起�
 
 ## テスト
 
-`deno test -A` のみ。実機を書き換える処理（`$` でコマンドを叩く関数）はテストしていないので、
-副作用のある変更は実マシンか使い捨てのコンテナ/VM で確かめる。
+engine は `deno test -A`、`command/` は `cargo test`。engine の実機を書き換える処理（`$` でコマンドを
+叩く関数）はテストしていないので、副作用のある変更は実マシンか使い捨てのコンテナ/VM で確かめる。
 
 ## 変更するときの注意
 
@@ -47,7 +47,7 @@ engine の関数は「文字列を解釈する純関数」と「副作用を起�
 
 ## CI
 
-PR ごとに `.github/workflows/ci.yml` が engine（Linux / Windows）・`command/wt`・bootstrap スクリプトを
+PR ごとに `.github/workflows/ci.yml` が engine（Linux / Windows）・`command/`・bootstrap スクリプトを
 チェックする。ローカルで `ark test` などを流し忘れてもここで止まる。GitHub Actions の action は
 commit SHA で固定してあり、更新するときは SHA と末尾のバージョンコメントの両方を差し替える。
 

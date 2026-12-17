@@ -68,6 +68,27 @@ ark update                           # 取得済み overlay も含めて適用
 worktree は `<repo>.worktrees/<name>/` に置かれる。`~/.config/wt/<repo>.symlinks` に列挙したファイル
 だけが main から symlink される（secret はコピーしない）。
 
+## flow（検証してコミット）
+
+`command/flow/` の Rust 製 CLI。検証してコミットするまでを 1 回で済ませ、結果を 1〜数行で返す。
+Claude Code から呼ぶことを主に想定している。
+
+```sh
+flow commit -C <dir> -m "fix(ws): 要約" -m "本文" <ファイル>...
+flow commit -C <dir> -m "fix(ws): 要約" --verify web:test <ファイル>...
+```
+
+- 検証が落ちたらコミットせず、原因の箇所と全文ログ（`/tmp/flow/`）のパスを返す
+- 指定したファイルだけをコミットする。ほかにステージ済みのものはそのまま残る
+- `--verify` に渡せるのは検証の mise タスクだけ（名前に `verify` / `test` / `lint` / `fmt` / `check` /
+  `build` のどれかを含むもの）
+
+`--verify` を省いたときに流すもの:
+
+1. `~/.config/flow/<repo>.verify`（1 行 1 コマンド、空行と `#` は無視）
+2. mise の `verify` タスク
+3. どちらも無ければ検証せずにコミットし、結果に「検証なし」と出す
+
 ## 適用できなかったものの扱い
 
 1 つの導入に失敗しても他は進める（宣言の大半は互いに独立しているため）。何が入らなかったかは実行の

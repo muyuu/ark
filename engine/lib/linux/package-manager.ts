@@ -24,15 +24,23 @@ export function purgeArgs(pm: PackageManager, packages: string[]): string[] {
   }
 }
 
-/** システム更新のコマンド列。apt は update→upgrade の 2 段になる。 */
-export function updateCommands(pm: PackageManager): string[][] {
+/**
+ * 導入の前に流すコマンド列。upgrade が false なら、導入に要るパッケージ一覧の取得だけにする。
+ *
+ * pacman は upgrade が false でも全体を更新する。Arch は一部のパッケージだけを新しくする使い方を
+ * サポートしておらず、一覧だけ更新して導入すると依存が壊れうるため。
+ */
+export function updateCommands(
+  pm: PackageManager,
+  { upgrade }: { upgrade: boolean },
+): string[][] {
   switch (pm) {
     case "apt":
-      return [["apt", "update"], ["apt", "upgrade", "-y"]];
+      return upgrade ? [["apt", "update"], ["apt", "upgrade", "-y"]] : [["apt", "update"]];
     case "pacman":
       return [["pacman", "-Syu", "--noconfirm"]];
     case "dnf":
-      return [["dnf", "upgrade", "-y"]];
+      return upgrade ? [["dnf", "upgrade", "-y"]] : [];
   }
 }
 

@@ -19,10 +19,18 @@ Deno.test("purgeArgs: PM ごとの削除コマンド", () => {
   assertEquals(purgeArgs("dnf", ["x"]), ["dnf", "remove", "-y", "x"]);
 });
 
-Deno.test("updateCommands: apt は update→upgrade の 2 段", () => {
-  assertEquals(updateCommands("apt"), [["apt", "update"], ["apt", "upgrade", "-y"]]);
-  assertEquals(updateCommands("pacman"), [["pacman", "-Syu", "--noconfirm"]]);
-  assertEquals(updateCommands("dnf"), [["dnf", "upgrade", "-y"]]);
+Deno.test("updateCommands: upgrade ありなら導入済みのパッケージも更新する", () => {
+  const options = { upgrade: true };
+  assertEquals(updateCommands("apt", options), [["apt", "update"], ["apt", "upgrade", "-y"]]);
+  assertEquals(updateCommands("pacman", options), [["pacman", "-Syu", "--noconfirm"]]);
+  assertEquals(updateCommands("dnf", options), [["dnf", "upgrade", "-y"]]);
+});
+
+Deno.test("updateCommands: upgrade なしなら一覧の取得だけにする（pacman は全体更新のまま）", () => {
+  const options = { upgrade: false };
+  assertEquals(updateCommands("apt", options), [["apt", "update"]]);
+  assertEquals(updateCommands("pacman", options), [["pacman", "-Syu", "--noconfirm"]]);
+  assertEquals(updateCommands("dnf", options), []);
 });
 
 Deno.test("cleanupCommands: PM ごとの掃除コマンド列", () => {

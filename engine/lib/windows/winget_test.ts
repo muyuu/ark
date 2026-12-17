@@ -43,6 +43,10 @@ Deno.test("wingetUpgradeArgv: 非管理者では --disable-interactivity で空�
   assertEquals(wingetUpgradeArgv(false).at(-1), "--disable-interactivity");
 });
 
+Deno.test("wingetUpgradeArgv: 版を比べられないパッケージは対象にしない", () => {
+  assertEquals(wingetUpgradeArgv(true).includes("--include-unknown"), false);
+});
+
 Deno.test("wingetInstallArgv: scope 無しなら --scope を付けない", () => {
   assertEquals(wingetInstallArgv("Rustlang.Rustup").includes("--scope"), false);
 });

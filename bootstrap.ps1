@@ -74,7 +74,7 @@ if (Test-Path $overlaysToml) {
 }
 
 Write-Host "▶ パッケージを導入しています..." -ForegroundColor Cyan
-mise exec deno -- deno run -A "$arkDir\engine\install.ts"
+mise exec deno -- deno run -A "$arkDir\engine\install.ts" --upgrade
 
 Write-Host "✅ セットアップ完了。" -ForegroundColor Green
 Write-Host "   GUI アプリ（machine スコープ）は管理者権限が要る場合があります。その時は管理者 PowerShell でリポジトリ直下から 'mise run install' を再実行してください。" -ForegroundColor Gray

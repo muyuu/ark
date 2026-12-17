@@ -120,7 +120,7 @@ fi
 
 echo "▶ パッケージと自前コマンドを導入しています..."
 # 引数はそのまま install へ渡す（--strict で失敗があれば 0 以外で終了する）
-mise exec deno -- deno run -A "$ARK_DIR/engine/install.ts" "$@"
+mise exec deno -- deno run -A "$ARK_DIR/engine/install.ts" --upgrade "$@"
 
 echo "✅ セットアップ完了。新しいシェルを開くと zsh と PATH が反映されます。"
-echo "   以降の更新は 'mise run install'、dotfiles の再展開は 'mise run link-dotfiles'。"
+echo "   以降の更新は 'mise run update'、dotfiles の再展開は 'mise run link-dotfiles'。"

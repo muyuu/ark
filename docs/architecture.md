@@ -161,6 +161,9 @@ private repo を重ねて、core に置けない設定（公開できない秘�
   GitHub 認証が要り、bootstrap が core 適用後に `gh auth login --git-protocol ssh --web` で確立する。
 - core でも overlay でも変更があったら `ark update`（core を pull → overlay 取得 → link → install）で
   最新化・再適用する。dotfiles は symlink なので pull で即反映、パッケージは install の再実行で反映される。
+- 導入済みのパッケージを更新するのは `ark update` と bootstrap だけで、`ark install` は足りない物を
+  入れるだけにする。更新するのは新しい版があるものに限り、自分で更新する cask と、winget が版を
+  判定できないアプリは対象にしない。Arch だけは `ark install` でも全体を更新する。
 - 合成順は core → overlay（配列順）。衝突は後勝ちだが、実態はほぼファイル追加。複雑なマージは避け、git と
   ツールの標準機構に寄せる:
 

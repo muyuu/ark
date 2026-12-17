@@ -81,10 +81,13 @@ async function runAll(label: string, commands: string[][]): Promise<void> {
  *
  * 最小層（packages）はどこでも入れ、そのうえでサーバ層（server）／開発層（dev）／デスクトップ層
  * （desktop / Flatpak）を用途に応じて重ねる。サーバ層と開発層は排他。判定は呼び出し側が行う。
+ *
+ * upgrade が true なら、導入済みのパッケージのうち新しい版があるものも、宣言の有無によらず更新する。
  */
 export async function installLinuxSystem(
   layers: Layer[],
   tiers: { desktop: boolean; dev: boolean; server: boolean },
+  { upgrade }: { upgrade: boolean },
 ): Promise<void> {
   if (tiers.server) log.info("サーバを検出: 開発層とデスクトップ層はスキップします");
   else if (!tiers.desktop) log.info("デスクトップ環境ではないため、デスクトップ層はスキップします");
@@ -98,7 +101,7 @@ export async function installLinuxSystem(
   }
   log.info(`${distro.name} 系を検出しました`);
 
-  await runAll("distro update", updateCommands(distro.packageManager));
+  await runAll("distro update", updateCommands(distro.packageManager, { upgrade }));
 
   if (distro.name === "debian") {
     for (const layer of layers) {

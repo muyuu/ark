@@ -34,12 +34,16 @@ export function selectBrewfiles(os: string): string[] {
  * Homebrew のパッケージを導入する。brew 未導入なら何もしない。
  *
  * 更新 → サードパーティ tap の trust → 対象 Brewfile の bundle、の順に実行する。
+ * upgrade が true なら、導入済みの formula / cask のうち新しい版があるものも、宣言の有無によらず更新する。
  * tap の trust は bundle より前に行う（新しい Homebrew は untrusted な tap を無視し bundle が中断するため）。
  * tap（cask 用）は macOS でのみ trust する。
  *
  * 1 つ入らなくても止めず、入らなかったものは report に残す。
  */
-export async function installBrew(layers: Layer[]): Promise<void> {
+export async function installBrew(
+  layers: Layer[],
+  { upgrade }: { upgrade: boolean },
+): Promise<void> {
   if (!(await $.commandExists("brew"))) {
     log.warning("⚠️ Homebrew がインストールされていません");
     return;
@@ -47,8 +51,13 @@ export async function installBrew(layers: Layer[]): Promise<void> {
 
   log.info("🍺 Homebrew を更新しています...");
   // 更新に失敗しても bundle は試す価値がある（既存の formula が壊れているだけのことがある）。
-  for (const step of [$`brew update`, $`brew upgrade -f`]) {
-    if ((await step.noThrow()).code !== 0) report.record("brew", "update");
+  if ((await $`brew update`.noThrow()).code !== 0) report.record("brew", "update");
+  if (upgrade) {
+    // 自分で更新するアプリ（Chrome 等）は brew の記録だけが古いまま残り、最新でも毎回更新の対象になる。
+    const result = await $`brew upgrade`
+      .env("HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS", "1")
+      .noThrow();
+    if (result.code !== 0) report.record("brew", "upgrade");
   }
 
   if (Deno.build.os === "darwin") {

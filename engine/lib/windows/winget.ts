@@ -42,16 +42,15 @@ async function isInstalled(id: string): Promise<boolean> {
 /**
  * `winget upgrade --all` の引数列。
  *
- * バージョン不明のパッケージも対象にするため --include-unknown を付ける。非管理者のときは machine
- * スコープのパッケージ（Git 等）を更新できず、winget が UAC を出しては毎回失敗するので、
- * --disable-interactivity でプロンプトを抑えて素早く空振りさせる。
+ * 導入済みの版が分からないパッケージは、最新でも毎回入れ直すことになるので対象にしない
+ * （--include-unknown を付けない）。非管理者のときは machine スコープのパッケージ（Git 等）を更新できず、
+ * winget が UAC を出しては毎回失敗するので、--disable-interactivity でプロンプトを抑えて素早く空振りさせる。
  */
 export function wingetUpgradeArgv(elevated: boolean): string[] {
   const argv = [
     "winget",
     "upgrade",
     "--all",
-    "--include-unknown",
     "--accept-source-agreements",
     "--accept-package-agreements",
   ];
@@ -98,10 +97,10 @@ export async function installWithFallback(
 }
 
 /**
- * winget 管理下の全パッケージを最新版へ更新する。導入済みパッケージのバージョンアップはこれが担う
+ * winget 管理下のパッケージのうち、新しい版があるものを更新する。導入済みパッケージのバージョンアップはこれが担う
  * （install はスキップ判定するだけで版を上げないため）。
  *
- * 対象は winget 管理下の全アプリで、ark の宣言リストには限らない（brew upgrade -f と同じ広さ）。
+ * 対象は winget 管理下の全アプリで、ark の宣言リストには限らない（brew upgrade と同じ広さ）。
  * 個々の更新失敗で全体を止めないよう noThrow で流す。非管理者では machine スコープ分を更新できない
  * ので、「管理者で再実行」を促して report に記録する（`mise run update` は通常こちらの経路）。
  */

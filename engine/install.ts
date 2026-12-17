@@ -21,6 +21,9 @@ import { report } from "./lib/report.ts";
  * WSL に、デスクトップ層（`desktop` / `flatpak` / `custom-desktop.toml`）はデスクトップにだけ適用する。
  * サーバ層と開発層は排他。
  *
+ * 既定では足りない物を入れるだけで、導入済みのパッケージは更新しない（Arch だけは全体を更新する）。
+ * `--upgrade` を渡すと、導入済みのパッケージのうち新しい版があるものも、宣言の有無によらず更新する。
+ *
  * 1 つの導入に失敗しても他は進める。何が入らなかったかは最後にまとめて出す。`--strict` を渡すと
  * 失敗があったときに 0 以外で終了する（オーケストレーションから呼ぶとき用）。
  */
@@ -37,15 +40,18 @@ if (import.meta.main) {
   const desktop = isDesktop();
   const dev = isDev();
   const server = isServer();
+  const upgrade = Deno.args.includes("--upgrade");
 
   log.info("🔧 mise のツールをインストールしています...");
   await $`mise install`;
 
   if (Deno.build.os === "windows") {
-    await installWindows(found);
+    await installWindows(found, { upgrade });
   } else {
-    await installBrew(found);
-    if (Deno.build.os === "linux") await installLinuxSystem(found, { desktop, dev, server });
+    await installBrew(found, { upgrade });
+    if (Deno.build.os === "linux") {
+      await installLinuxSystem(found, { desktop, dev, server }, { upgrade });
+    }
 
     const os = Deno.build.os === "darwin" ? "macos" : "linux";
     await runCustomInstallers(found, os, "custom.toml");

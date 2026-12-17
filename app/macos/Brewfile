@@ -12,7 +12,6 @@ brew "terminal-notifier"
 # GUI アプリ
 cask "1password"
 cask "albert"
-cask "alfred"
 cask "coteditor"
 cask "firefox"
 cask "font-fira-code"

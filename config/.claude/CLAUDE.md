@@ -135,6 +135,22 @@ settings.json の `permissions.allow` でも一部を allowlist 化している�
 - **gh**: 参照系（view / list / diff / checks / status / search / browse など）は自動実行可。変更系（pr create/merge/close/comment、issue create/comment、release create、repo create/delete など）は確認を取る。
 - **その他のシェルコマンド**: 参照系（ls / find / grep / rg / ps / env / `--version` 系、書き込みを伴わない jq など）は自動実行可。ファイルやシステム状態を変更するコマンドはユーザー確認を取る。
 
+### 検証とコミットは `flow commit` で 1 回にまとめる
+
+検証・`git add`・`git commit` を別々に呼ばず、`flow commit` を使う（呼び出しの回数と、会話に残る出力を減らすため）。
+
+```sh
+flow commit -C <絶対パス> -m "fix(ws): 要約" -m "本文" <ファイル>...
+flow commit -C <絶対パス> -m "fix(ws): 要約" --verify web:test <ファイル>...
+```
+
+- 検証が落ちるとコミットされず、原因の箇所だけが返る。足りなければ、示されたログを必要な行だけ読む
+- `--verify` は mise の検証タスク名。省くとそのリポの既定の検証を流す。変更した範囲に絞れるときは指定する
+- 結果に「検証なし」と出たら、そのリポには既定の検証が無い。必要な検証は自分で流す
+- 2 分を超えそうな検証を含むときは、バックグラウンドで実行する
+- ファイルの一部の行だけをコミットするとき、amend するときは `git` を直接使う
+- 専用の CLI でコミットするリポ（todo など）では、そちらを使う
+
 ### 確認プロンプトを避ける手段選択
 
 同じ結果が得られるなら、確認プロンプトを出さずに済む安全な手段を優先する：
